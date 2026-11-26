@@ -7,13 +7,19 @@
   const state = {
     index: 0,
     isPlaying: false,
-    shuffle: false,
-    repeat: "all", // 'all' | 'one' | 'off'
+    playMode: "loop", // 'loop' | 'single' | 'shuffle'
     volume: 0.85,
     drawerOpen: false,
+    showLyrics: false,
     durations: {},
     syncedSongLyrics: null,
     listeners: new Set()
+  };
+
+  const MODE_META = {
+    loop: { icon: "🔁", label: "Loop All" },
+    single: { icon: "🔂", label: "Single Repeat" },
+    shuffle: { icon: "🔀", label: "Shuffle / Random" }
   };
 
   audio.volume = state.volume;
@@ -23,6 +29,14 @@
     const m = Math.floor(sec / 60);
     const s = Math.floor(sec % 60);
     return `${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function currentSong() {
@@ -41,9 +55,10 @@
       song: currentSong(),
       index: state.index,
       isPlaying: state.isPlaying,
-      shuffle: state.shuffle,
-      repeat: state.repeat,
+      playMode: state.playMode,
+      modeMeta: MODE_META[state.playMode],
       volume: state.volume,
+      showLyrics: state.showLyrics,
       currentTime: audio.currentTime || 0,
       duration: audio.duration || state.durations[currentSong()?.id] || 0,
       durations: state.durations,
@@ -79,6 +94,14 @@
     }
   }
 
+  // Prime audio element inside a user click gesture so auto-play after voice letter succeeds cleanly
+  function primeForAutoplay(songId) {
+    const idx = songs.findIndex((s) => s.id === songId);
+    if (idx !== -1 && currentSong()?.id !== songId) {
+      loadSong(idx, false);
+    }
+  }
+
   async function play() {
     if (!audio.src && songs.length) {
       audio.src = currentSong().src;
@@ -106,26 +129,24 @@
     else play();
   }
 
-  function playById(songId) {
+  async function playById(songId) {
     const idx = songs.findIndex((s) => s.id === songId);
-    if (idx !== -1) loadSong(idx, true);
+    if (idx !== -1) {
+      await loadSong(idx, true);
+    }
   }
 
   function next(auto = false) {
     if (!songs.length) return;
-    if (auto && state.repeat === "one") {
+    if (auto && state.playMode === "single") {
       audio.currentTime = 0;
       play();
       return;
     }
-    if (state.shuffle && songs.length > 1) {
+    if (state.playMode === "shuffle" && songs.length > 1) {
       let rnd = state.index;
       while (rnd === state.index) rnd = Math.floor(Math.random() * songs.length);
       loadSong(rnd, true);
-      return;
-    }
-    if (auto && state.repeat === "off" && state.index === songs.length - 1) {
-      pause();
       return;
     }
     loadSong(state.index + 1, true);
@@ -159,14 +180,14 @@
     notify();
   }
 
-  function toggleShuffle() {
-    state.shuffle = !state.shuffle;
+  function cyclePlayMode() {
+    const order = ["loop", "single", "shuffle"];
+    state.playMode = order[(order.indexOf(state.playMode) + 1) % order.length];
     notify();
   }
 
-  function cycleRepeat() {
-    const order = ["all", "one", "off"];
-    state.repeat = order[(order.indexOf(state.repeat) + 1) % order.length];
+  function toggleLyrics() {
+    state.showLyrics = !state.showLyrics;
     notify();
   }
 
@@ -189,7 +210,6 @@
     notify();
   });
 
-  // Preload durations silently so the playlist looks complete
   songs.forEach((s) => {
     const probe = new Audio();
     probe.preload = "metadata";
@@ -202,7 +222,34 @@
     });
   });
 
-  // Floating Player DOM wiring
+  function renderFloatingLyrics(song, cur) {
+    const box = document.getElementById("fpLyricsBox");
+    if (!box) return;
+    box.classList.toggle("open", state.showLyrics);
+    box.setAttribute("aria-hidden", state.showLyrics ? "false" : "true");
+    if (!state.showLyrics) return;
+
+    if (song.syncedJson && Array.isArray(state.syncedSongLyrics)) {
+      box.innerHTML = state.syncedSongLyrics
+        .map((seg) => {
+          const start = seg.words[0]?.timestamp ?? 0;
+          const end = (seg.words[seg.words.length - 1]?.timestamp ?? start) + 0.5;
+          const active = state.isPlaying && cur >= start && cur <= end ? "active" : "";
+          const text = seg.words.map((w) => w.text).join(" ");
+          return `<div class="fp-lyrics-line ${active}" data-fp-seek="${start}">${escapeHtml(text)}</div>`;
+        })
+        .join("");
+      const activeLine = box.querySelector(".fp-lyrics-line.active");
+      if (activeLine) {
+        activeLine.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    } else if (song.lyrics) {
+      box.textContent = song.lyrics;
+    } else {
+      box.innerHTML = `<span style="opacity:.7">No written lyric sheet for this track yet — just listen &amp; feel it, Em Bé.</span>`;
+    }
+  }
+
   function updateFloatingUI() {
     const song = currentSong();
     if (!song) return;
@@ -218,9 +265,11 @@
     const timeCur = document.getElementById("fpTimeCur");
     const timeDur = document.getElementById("fpTimeDur");
     const queueList = document.getElementById("fpQueueList");
+    const btnPlayMode = document.getElementById("fpBtnPlayMode");
+    const btnLyrics = document.getElementById("fpBtnLyrics");
 
     if (pillTitle) pillTitle.textContent = song.title;
-    if (pillStatus) pillStatus.textContent = state.isPlaying ? "Playing now" : "Tap to play · " + songs.length + " songs";
+    if (pillStatus) pillStatus.textContent = state.isPlaying ? "Playing for Em Bé" : "Tap to play · " + songs.length + " songs";
     if (disc) disc.classList.toggle("playing", state.isPlaying);
     if (btnPlay) btnPlay.textContent = state.isPlaying ? "⏸" : "▶";
     if (btnPlayMain) btnPlayMain.textContent = state.isPlaying ? "⏸" : "▶";
@@ -229,13 +278,23 @@
 
     const dur = audio.duration || state.durations[song.id] || 0;
     const cur = audio.currentTime || 0;
-    if (seek && dur > 0) {
-      seek.value = String((cur / dur) * 100);
-    } else if (seek) {
-      seek.value = "0";
-    }
+    if (seek && dur > 0) seek.value = String((cur / dur) * 100);
+    else if (seek) seek.value = "0";
     if (timeCur) timeCur.textContent = formatTime(cur);
     if (timeDur) timeDur.textContent = formatTime(dur);
+
+    if (btnPlayMode) {
+      const meta = MODE_META[state.playMode] || MODE_META.loop;
+      btnPlayMode.textContent = meta.icon;
+      btnPlayMode.title = meta.label;
+      btnPlayMode.setAttribute("aria-label", `Playback mode: ${meta.label}`);
+    }
+    if (btnLyrics) {
+      btnLyrics.classList.toggle("active", state.showLyrics);
+      btnLyrics.textContent = state.showLyrics ? "📜 Hide Lyrics" : "📜 Show Lyrics";
+    }
+
+    renderFloatingLyrics(song, cur);
 
     if (queueList) {
       queueList.innerHTML = songs
@@ -243,7 +302,7 @@
           const active = idx === state.index ? "active" : "";
           const durLabel = state.durations[s.id] ? formatTime(state.durations[s.id]) : "";
           return `<button type="button" class="fp-queue-item ${active}" data-fp-idx="${idx}">
-            <span>${idx + 1}. ${s.title}</span>
+            <span>${idx + 1}. ${escapeHtml(s.title)}</span>
             <span>${durLabel}</span>
           </button>`;
         })
@@ -270,6 +329,9 @@
     document.getElementById("fpBtnPrev")?.addEventListener("click", prev);
     document.getElementById("fpBtnPrevMini")?.addEventListener("click", prev);
 
+    document.getElementById("fpBtnPlayMode")?.addEventListener("click", cyclePlayMode);
+    document.getElementById("fpBtnLyrics")?.addEventListener("click", toggleLyrics);
+
     document.getElementById("fpBtnToggleDrawer")?.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
     document.getElementById("fpTrackMetaBtn")?.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
     document.getElementById("fpBtnCollapse")?.addEventListener("click", () => setDrawerOpen(false));
@@ -281,6 +343,11 @@
       const btn = e.target.closest("[data-fp-idx]");
       if (btn) loadSong(Number(btn.dataset.fpIdx), true);
     });
+
+    document.getElementById("fpLyricsBox")?.addEventListener("click", (e) => {
+      const line = e.target.closest("[data-fp-seek]");
+      if (line) seekToSeconds(Number(line.dataset.fpSeek));
+    });
   });
 
   window.DuyVyPlayer = {
@@ -289,13 +356,14 @@
     togglePlay,
     loadSong,
     playById,
+    primeForAutoplay,
     next: () => next(false),
     prev,
     seekToPercent,
     seekToSeconds,
     setVolume,
-    toggleShuffle,
-    cycleRepeat,
+    cyclePlayMode,
+    toggleLyrics,
     formatTime,
     getSnapshot,
     subscribe(fn) {

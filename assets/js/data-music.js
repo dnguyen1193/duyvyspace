@@ -2,12 +2,12 @@ window.SONGS_DATA = [
   {
     id: "chua-gap-da-nho",
     title: "Chưa Gặp Đã Nhớ",
-    subtitle: "Companion song to my first letter for Vy",
+    subtitle: "Plays right after my voice letter finishes for Em Bé",
     src: "assets/audio/songs/chua-gap-da-nho.mp3",
     syncedJson: "assets/data/song-chua-gap-da-nho.json",
-    accent: "#a83c5b",
-    tag: "Letter Soundtrack",
-    story: "Written from the question you asked before we ever met in person — how I could already miss you across eleven time zones.",
+    accent: "#d61f3c",
+    tag: "Letter Song",
+    story: "I wrote this from the question you asked me before we ever met in person — how I could already miss my Em Bé across eleven time zones.",
     lyrics: `Vy à, có một câu hỏi em từng hỏi anh...
 Hôm nay anh muốn trả lời em, thật hơn tất cả.
 
@@ -83,21 +83,21 @@ Chờ ngày mình gặp nhau, thật gần...`
   {
     id: "chac-chan-la-em",
     title: "Chắc Chắn Là Em",
-    subtitle: "Written for Phương Vy",
+    subtitle: "Written for my Em Bé",
     src: "assets/audio/songs/chac-chan-la-em.mp3",
-    accent: "#b85c6b",
+    accent: "#b8455d",
     tag: "Love Song",
-    story: "A quiet certainty that out of everyone in the world, it was always meant to be you.",
+    story: "A quiet certainty that out of everyone in the world, it was always meant to be you, Em Bé.",
     lyrics: null
   },
   {
     id: "dua-vai-anh",
     title: "Dựa Vai Anh",
-    subtitle: "Whenever work feels heavy, rest right here",
+    subtitle: "Whenever work feels heavy, lean on my shoulder",
     src: "assets/audio/songs/dua-vai-anh.mp3",
-    accent: "#8c5b6e",
-    tag: "Comfort Song",
-    story: "Written on a day you were exhausted from staring at numbers and deadlines — a reminder that you never have to carry it alone.",
+    accent: "#8e4a62",
+    tag: "For Tired Days",
+    story: "I wrote this on a day you were exhausted from staring at numbers and deadlines — whenever life feels heavy, my shoulder is always here for Em Bé.",
     lyrics: `Vy à, em nói hôm nay em mệt
 Vậy nên anh viết đôi lời
 
@@ -148,11 +148,11 @@ Vai anh đây, đừng ngại ngần`
   {
     id: "tu-luc-co-em",
     title: "Từ Lúc Có Em",
-    subtitle: "Since the day you walked into my life",
+    subtitle: "Since the day Em Bé walked into my life",
     src: "assets/audio/songs/tu-luc-co-em.mp3",
-    accent: "#c68a5e",
+    accent: "#c8864c",
     tag: "Heartfelt",
-    story: "About a quiet room in my heart that lit up the moment you said two words: \"tin anh.\"",
+    story: "About a quiet locked room in my heart that filled with sunlight the moment Em Bé told me two words: “tin anh.”",
     lyrics: `[Intro]
 Vy à, có những điều anh chưa nói ra
 Hôm nay xin gửi đến em
@@ -258,11 +258,11 @@ Vì có em, anh vẹn thêm`
   {
     id: "minh-chung",
     title: "Minh Chứng",
-    subtitle: "Proof that the quietest feelings are real",
+    subtitle: "Proof that everything worth waiting for is real",
     src: "assets/audio/songs/minh-chung.mp3",
-    accent: "#9e6b8e",
+    accent: "#9a5d82",
     tag: "Acoustic Ballad",
-    story: "An alternate arrangement celebrating how your kindness became proof of everything worth waiting for.",
+    story: "Another melody celebrating how Em Bé's kindness became proof of everything I hoped for.",
     lyrics: null
   },
   {
@@ -271,8 +271,8 @@ Vì có em, anh vẹn thêm`
     subtitle: "Crossing oceans before winter arrives",
     src: "assets/audio/songs/truoc-them-mua-dong.mp3",
     accent: "#5e7496",
-    tag: "Long Distance",
-    story: "Written while counting down the days across eleven time zones until we finally stood side by side.",
+    tag: "Before We Meet",
+    story: "I wrote this while counting down the days across eleven time zones until I can finally stand right in front of Em Bé.",
     lyrics: `Màn đêm nơi đây, là bình minh nơi em
 Mười một múi giờ, mình trao nhau từng phím êm
 Em rạng rỡ như tranh, anh lặng lẽ phía sau màn hình
@@ -311,11 +311,11 @@ Nắm tay nhau nhé... trọn đời...`
   {
     id: "muoi-mot-mui-gio",
     title: "Mười Một Múi Giờ",
-    subtitle: "My night, your sunrise — eleven hours apart",
+    subtitle: "My midnight, Em Bé's sunrise — eleven hours apart",
     src: "assets/audio/songs/muoi-mot-mui-gio.mp3",
-    accent: "#7454a6",
+    accent: "#6c4ba6",
     tag: "11 Time Zones",
-    story: "Late-night conversations across Orlando and Vietnam, turning eleven hours of distance into something warm.",
+    story: "Those late-night calls between Florida and Vietnam, turning eleven hours of distance into something warm.",
     lyrics: null
   }
 ];

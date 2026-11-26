@@ -7,8 +7,9 @@
   const appState = {
     route: "home",
     customTrips: [],
+    travelViewMode: "gallery", // 'gallery' | 'detail'
     activeTripId: DEFAULT_TRIPS[0]?.id || "singapore-2026",
-    activeDayFilter: "all", // 'all' | dayNumber
+    activeDayFilter: 1, // No 'All Days' button — starts cleanly at Day 1
     showOptionalStops: true,
     favoritePoses: [],
     poseModal: {
@@ -30,7 +31,8 @@
       voiceAudio: null,
       bgAudio: null,
       bgEnabled: true,
-      isPlaying: false
+      isPlaying: false,
+      autoPlayedNotice: false
     }
   };
 
@@ -51,14 +53,10 @@
       customTrips: appState.customTrips,
       favoritePoses: appState.favoritePoses
     });
-    const syncBadge = document.getElementById("syncBadge");
-    if (syncBadge) {
-      syncBadge.textContent = window.DuyVySync?.isCloudEnabled() ? "Cloud + Local Sync" : "Saved locally";
-    }
   }
 
   // =========================================================
-  // ROUTING & COUNTDOWN
+  // ROUTING & HERO COUNTERS
   // =========================================================
   function setRoute(route) {
     const valid = ["home", "travel", "gift", "music"];
@@ -68,7 +66,7 @@
     document.querySelectorAll(".view").forEach((el) => {
       el.classList.toggle("active", el.id === `view-${target}`);
     });
-    document.querySelectorAll(".nav-link").forEach((el) => {
+    document.querySelectorAll(".nav-link, .mb-nav-item").forEach((el) => {
       el.classList.toggle("active", el.dataset.route === target);
     });
     if (window.location.hash !== `#${target}`) {
@@ -77,29 +75,48 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function updateCountdowns() {
-    const tripStart = new Date("2026-12-18T12:10:00+07:00");
-    const tripEnd = new Date("2026-12-22T18:40:00+07:00");
-    const now = new Date();
+  function updateHeroCounters() {
+    // Countdown to Dec 13, 2026 (first direct meeting with Em Bé)
+    const target = new Date("2026-12-13T00:00:00+07:00").getTime();
+    const now = Date.now();
+    const diff = target - now;
 
-    let label = "Singapore · Dec 18–22, 2026";
-    if (now < tripStart) {
-      const days = Math.ceil((tripStart - now) / (1000 * 60 * 60 * 24));
-      label = `${days} day${days === 1 ? "" : "s"} until Singapore (Dec 18)`;
-    } else if (now <= tripEnd) {
-      label = "We're in Singapore right now!";
-    } else {
-      label = "Singapore Memories · Dec 18–22, 2026";
+    const dEl = document.getElementById("cdDays");
+    const hEl = document.getElementById("cdHours");
+    const mEl = document.getElementById("cdMins");
+    const sEl = document.getElementById("cdSecs");
+    const noteEl = document.getElementById("meetingCountdownNote");
+
+    if (dEl && hEl && mEl && sEl) {
+      if (diff > 0) {
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+        dEl.textContent = String(days);
+        hEl.textContent = String(hrs).padStart(2, "0");
+        mEl.textContent = String(mins).padStart(2, "0");
+        sEl.textContent = String(secs).padStart(2, "0");
+        if (noteEl) noteEl.textContent = "Counting every second until I meet Em Bé in person";
+      } else {
+        const daysTogether = Math.floor(Math.abs(diff) / (1000 * 60 * 60 * 24));
+        dEl.textContent = String(daysTogether);
+        hEl.textContent = "♥";
+        mEl.textContent = "♥";
+        sEl.textContent = "♥";
+        if (noteEl) noteEl.textContent = "Days since I first held Em Bé (Dec 13, 2026)";
+      }
     }
 
-    const headerPill = document.getElementById("headerCountdown");
-    const heroChip = document.getElementById("heroCountdown");
-    if (headerPill) headerPill.textContent = label;
-    if (heroChip) heroChip.textContent = label;
+    const totalTrips = getAllTrips().length;
+    const countEl = document.getElementById("tripsTogetherCount");
+    const labelEl = document.getElementById("tripsTogetherLabel");
+    if (countEl) countEl.textContent = String(totalTrips);
+    if (labelEl) labelEl.textContent = totalTrips === 1 ? "Trip Together" : "Trips Together";
   }
 
   // =========================================================
-  // TRAVEL VIEW
+  // TRAVEL VIEW (GALLERY CARDS -> FULL TRIP DETAIL)
   // =========================================================
   function renderTravel() {
     const trips = getAllTrips();
@@ -107,23 +124,45 @@
       appState.activeTripId = trips[0]?.id;
     }
 
-    const switcher = document.getElementById("tripSwitcher");
-    if (switcher) {
-      switcher.innerHTML = trips
-        .map((t) => {
-          const active = t.id === appState.activeTripId ? "active" : "";
-          return `<button type="button" class="trip-tab ${active}" data-trip-id="${escapeHtml(t.id)}">
-            <span>✈</span> ${escapeHtml(t.title)} <small>(${escapeHtml(t.country)})</small>
-          </button>`;
-        })
-        .join("");
+    const container = document.getElementById("travelContent");
+    if (!container) return;
+
+    if (appState.travelViewMode === "gallery") {
+      container.innerHTML = `
+        <div class="trips-gallery-grid">
+          ${trips
+            .map((t) => {
+              const totalStops = (t.days || []).reduce((acc, d) => acc + (d.stops || []).length, 0);
+              return `<button type="button" class="trip-gallery-card" data-open-trip="${escapeHtml(t.id)}">
+                <div class="trip-gallery-cover">
+                  <img src="${escapeHtml(t.coverImage || "assets/images/places/mbs-skyline.webp")}" alt="${escapeHtml(t.title)}" />
+                  <div class="trip-gallery-overlay"></div>
+                  <span class="trip-gallery-pill">${escapeHtml(t.dateLabel)}</span>
+                  <span class="trip-gallery-country">${escapeHtml(t.country)}</span>
+                </div>
+                <div class="trip-gallery-body">
+                  <h2>${escapeHtml(t.title)}</h2>
+                  <p>${escapeHtml(t.subtitle || "")}</p>
+                  <div class="trip-gallery-footer">
+                    <span>${t.days.length} Days · ${totalStops} Planned Stops</span>
+                    <span>Open Our Trip →</span>
+                  </div>
+                </div>
+              </button>`;
+            })
+            .join("")}
+        </div>
+      `;
+      return;
     }
 
-    const trip = trips.find((t) => t.id === appState.activeTripId);
-    const container = document.getElementById("tripDetailContainer");
-    if (!trip || !container) return;
-
+    const trip = trips.find((t) => t.id === appState.activeTripId) || trips[0];
+    if (!trip) return;
     const isCustom = appState.customTrips.some((ct) => ct.id === trip.id);
+
+    if (!trip.days.some((d) => d.dayNumber === appState.activeDayFilter)) {
+      appState.activeDayFilter = trip.days[0]?.dayNumber || 1;
+    }
 
     const flightsHtml = (trip.flights || [])
       .map(
@@ -133,7 +172,7 @@
           <div class="route-line">${escapeHtml(f.route)}</div>
           <p><strong>Depart:</strong> ${escapeHtml(f.depart)}</p>
           <p><strong>Arrive:</strong> ${escapeHtml(f.arrive)}</p>
-          <p><strong>Duration:</strong> ${escapeHtml(f.duration)}</p>
+          <p><strong>Flight:</strong> ${escapeHtml(f.duration)}</p>
           <p>${escapeHtml(f.details)}</p>
         </article>`
       )
@@ -141,7 +180,7 @@
 
     const hotelHtml = trip.hotel
       ? `<article class="info-card">
-          <div class="info-card-label">Hotel Stay</div>
+          <div class="info-card-label">Where We're Staying</div>
           <h3>${escapeHtml(trip.hotel.name)}</h3>
           <div class="route-line">${escapeHtml(trip.hotel.address || "")}</div>
           ${trip.hotel.checkIn ? `<p><strong>Check-in:</strong> ${escapeHtml(trip.hotel.checkIn)}</p>` : ""}
@@ -155,27 +194,10 @@
         </article>`
       : "";
 
-    const eventsHtml =
-      trip.eventsBanner && trip.eventsBanner.length
-        ? `<div class="events-strip">
-            <div class="events-strip-title">Verified Happenings During Our Dates (${escapeHtml(trip.dateLabel)})</div>
-            <div class="events-chips">
-              ${trip.eventsBanner
-                .map(
-                  (ev) => `<div class="event-chip ${escapeHtml(ev.tone || "")}">
-                    <strong>${escapeHtml(ev.title)}</strong>
-                    <span>${escapeHtml(ev.when)} · ${escapeHtml(ev.where)}</span>
-                  </div>`
-                )
-                .join("")}
-            </div>
-          </div>`
-        : "";
-
+    // Individual day tabs only
     const dayTabsHtml = `
       <div class="day-controls">
         <div class="day-tabs" role="tablist">
-          <button type="button" class="day-tab ${appState.activeDayFilter === "all" ? "active" : ""}" data-day-filter="all">All Days (${trip.days.length})</button>
           ${trip.days
             .map(
               (d) => `<button type="button" class="day-tab ${appState.activeDayFilter === d.dayNumber ? "active" : ""}" data-day-filter="${d.dayNumber}">${escapeHtml(d.shortLabel)}</button>`
@@ -183,84 +205,84 @@
             .join("")}
         </div>
         <button type="button" class="btn-chip ${appState.showOptionalStops ? "active" : ""}" id="btnToggleOptionalStops">
-          ${appState.showOptionalStops ? "Showing Optional Swaps" : "Main Timeline Only"}
+          ${appState.showOptionalStops ? "Showing Optional Swaps" : "Main Stops Only"}
         </button>
       </div>`;
 
-    const visibleDays =
-      appState.activeDayFilter === "all"
-        ? trip.days
-        : trip.days.filter((d) => d.dayNumber === appState.activeDayFilter);
+    const activeDay = trip.days.find((d) => d.dayNumber === appState.activeDayFilter) || trip.days[0];
+    const stops = activeDay
+      ? appState.showOptionalStops
+        ? activeDay.stops
+        : activeDay.stops.filter((s) => s.badgeType !== "optional")
+      : [];
 
-    const daysHtml = visibleDays
-      .map((day) => {
-        const stops = appState.showOptionalStops
-          ? day.stops
-          : day.stops.filter((s) => s.badgeType !== "optional");
-
-        const stopsHtml = stops
-          .map((stop) => {
-            const hasPoses = Boolean(stop.poseKey && POSE_LIBRARY[stop.poseKey]);
-            return `<article class="stop-card" data-stop-id="${escapeHtml(stop.id)}">
-              <div class="stop-photo-wrap">
-                <img src="${escapeHtml(stop.photo || "assets/images/places/mbs-skyline.webp")}" alt="${escapeHtml(stop.placeName)}" class="stop-photo" loading="lazy" />
-                <span class="stop-time-pill">${escapeHtml(stop.time)}</span>
-              </div>
-              <div class="stop-body">
-                <div class="stop-top-row">
-                  <span class="stop-area">${escapeHtml(stop.area || stop.placeName)}</span>
-                  <span class="stop-badge ${escapeHtml(stop.badgeType || "")}">${escapeHtml(stop.badge || "Stop")}</span>
-                </div>
-                <h3>${escapeHtml(stop.title)}</h3>
-                <p class="stop-desc">${escapeHtml(stop.description)}</p>
-                ${
-                  (stop.highlights && stop.highlights.length) || (stop.tips && stop.tips.length)
-                    ? `<div class="stop-lists">
-                        ${
-                          stop.highlights?.length
-                            ? `<div class="stop-list-box"><strong>Highlights</strong><ul>${stop.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul></div>`
-                            : ""
-                        }
-                        ${
-                          stop.tips?.length
-                            ? `<div class="stop-list-box"><strong>Helpful Tips</strong><ul>${stop.tips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join("")}</ul></div>`
-                            : ""
-                        }
-                      </div>`
-                    : ""
-                }
-                <div class="stop-actions">
-                  ${
-                    stop.mapUrl
-                      ? `<a href="${escapeHtml(stop.mapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open in Google Maps ↗</a>`
-                      : ""
-                  }
-                  ${
-                    hasPoses
-                      ? `<button type="button" class="btn btn-outline btn-sm" data-open-pose="${escapeHtml(stop.poseKey)}" data-pose-place="${escapeHtml(stop.placeName)}" data-stop-ref="${escapeHtml(stop.id)}">Pose Suggestions (30)</button>`
-                      : ""
-                  }
-                </div>
-              </div>
-            </article>`;
-          })
-          .join("");
-
-        return `<section class="day-section">
-          <div class="day-header">
-            <div>
-              <p class="eyebrow">${escapeHtml(day.shortLabel)} · ${escapeHtml(day.theme || "")}</p>
-              <h2>${escapeHtml(day.title)}</h2>
-              <p>${escapeHtml(day.summary || "")}</p>
-            </div>
-            ${day.pace ? `<span class="day-pace-pill">${escapeHtml(day.pace)}</span>` : ""}
+    const stopsHtml = stops
+      .map((stop) => {
+        const hasPoses = Boolean(stop.poseKey && POSE_LIBRARY[stop.poseKey]);
+        return `<article class="stop-card" data-stop-id="${escapeHtml(stop.id)}">
+          <div class="stop-photo-wrap">
+            <img src="${escapeHtml(stop.photo || "assets/images/places/mbs-skyline.webp")}" alt="${escapeHtml(stop.placeName)}" class="stop-photo" loading="lazy" />
+            <span class="stop-time-pill">${escapeHtml(stop.time)}</span>
           </div>
-          <div class="timeline">${stopsHtml}</div>
-        </section>`;
+          <div class="stop-body">
+            <div class="stop-top-row">
+              <span class="stop-area">${escapeHtml(stop.area || stop.placeName)}</span>
+              <span class="stop-badge ${escapeHtml(stop.badgeType || "")}">${escapeHtml(stop.badge || "Stop")}</span>
+            </div>
+            <h3>${escapeHtml(stop.title)}</h3>
+            <p class="stop-desc">${escapeHtml(stop.description)}</p>
+            ${
+              (stop.highlights && stop.highlights.length) || (stop.tips && stop.tips.length)
+                ? `<div class="stop-lists">
+                    ${
+                      stop.highlights?.length
+                        ? `<div class="stop-list-box"><strong>What We'll Do</strong><ul>${stop.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul></div>`
+                        : ""
+                    }
+                    ${
+                      stop.tips?.length
+                        ? `<div class="stop-list-box"><strong>My Note for Em Bé</strong><ul>${stop.tips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join("")}</ul></div>`
+                        : ""
+                    }
+                  </div>`
+                : ""
+            }
+            <div class="stop-actions">
+              ${
+                stop.mapUrl
+                  ? `<a href="${escapeHtml(stop.mapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open in Google Maps ↗</a>`
+                  : ""
+              }
+              ${
+                hasPoses
+                  ? `<button type="button" class="btn btn-outline btn-sm" data-open-pose="${escapeHtml(stop.poseKey)}" data-pose-place="${escapeHtml(stop.placeName)}" data-stop-ref="${escapeHtml(stop.id)}">Pose Suggestions (30)</button>`
+                  : ""
+              }
+            </div>
+          </div>
+        </article>`;
       })
       .join("");
 
+    const daySectionHtml = activeDay
+      ? `<section class="day-section">
+          <div class="day-header">
+            <div>
+              <p class="eyebrow">${escapeHtml(activeDay.shortLabel)} · ${escapeHtml(activeDay.theme || "")}</p>
+              <h2>${escapeHtml(activeDay.title)}</h2>
+              <p>${escapeHtml(activeDay.summary || "")}</p>
+            </div>
+            ${activeDay.pace ? `<span class="day-pace-pill">${escapeHtml(activeDay.pace)}</span>` : ""}
+          </div>
+          <div class="timeline">${stopsHtml}</div>
+        </section>`
+      : "";
+
     container.innerHTML = `
+      <div class="travel-back-row">
+        <button type="button" class="btn btn-outline btn-sm" id="btnBackToTrips">← Back to Our Trips</button>
+        ${isCustom ? `<button type="button" class="btn btn-ghost btn-sm" data-delete-trip="${escapeHtml(trip.id)}">Remove This Trip</button>` : ""}
+      </div>
       <div class="trip-hero">
         <img src="${escapeHtml(trip.coverImage || "assets/images/places/mbs-skyline.webp")}" alt="${escapeHtml(trip.title)}" />
         <div class="trip-hero-overlay"></div>
@@ -268,13 +290,11 @@
           <span class="date-pill">${escapeHtml(trip.dateLabel)}</span>
           <h2>${escapeHtml(trip.title)}</h2>
           <p>${escapeHtml(trip.subtitle || "")}</p>
-          ${isCustom ? `<button type="button" class="btn btn-sm btn-outline-light" style="margin-top:12px" data-delete-trip="${escapeHtml(trip.id)}">Remove Custom Trip</button>` : ""}
         </div>
       </div>
       ${flightsHtml || hotelHtml ? `<div class="logistics-grid">${flightsHtml}${hotelHtml}</div>` : ""}
-      ${eventsHtml}
       ${dayTabsHtml}
-      ${daysHtml}
+      ${daySectionHtml}
     `;
   }
 
@@ -343,8 +363,8 @@
     const entry = POSE_LIBRARY[pm.placeKey];
     if (!entry) return;
 
-    document.getElementById("poseModalTitle").textContent = `${pm.placeTitle} — Poses`;
-    document.getElementById("poseModalSub").textContent = "Browse 10 Girl, 10 Men, and 10 Couple pose ideas. Click any frame to zoom in or save ♥ favorites.";
+    document.getElementById("poseModalTitle").textContent = `${pm.placeTitle} — Poses for Us`;
+    document.getElementById("poseModalSub").textContent = "Browse 10 Girl, 10 Men, and 10 Couple poses I prepared for us, Em Bé. Tap any pose to zoom in or save ♥.";
     document.getElementById("favPoseCount").textContent = String(appState.favoritePoses.length);
 
     document.querySelectorAll(".pose-tab").forEach((btn) => {
@@ -355,8 +375,8 @@
     const tipsBox = document.getElementById("poseTipsBox");
     if (tipsBox) {
       tipsBox.innerHTML = pm.tips.length
-        ? `<strong>Spot Framing Notes:</strong> ${escapeHtml(pm.tips.slice(0, 2).join(" · "))}`
-        : `<strong>Tip:</strong> Pick 2–3 favorite poses below, capture them in 10 minutes, and enjoy the moment together.`;
+        ? `<strong>Spot Notes for Us:</strong> ${escapeHtml(pm.tips.slice(0, 2).join(" · "))}`
+        : `<strong>Note for Em Bé:</strong> Pick 2–3 poses you love most here, snap them quickly, and enjoy our walk together.`;
     }
 
     const sheet = entry[pm.category];
@@ -368,7 +388,7 @@
       .filter((item) => !pm.favoritesOnly || appState.favoritePoses.includes(item.pid));
 
     if (!frames.length) {
-      grid.innerHTML = `<div class="pose-tips-box" style="grid-column:1/-1">No saved favorite poses in this category yet. Click ♥ on any pose to save it here.</div>`;
+      grid.innerHTML = `<div class="pose-tips-box" style="grid-column:1/-1">No favorite poses saved in this tab yet — tap ♥ on any frame you like, Em Bé!</div>`;
       return;
     }
 
@@ -416,8 +436,7 @@
     const sheet = POSE_LIBRARY[pm.placeKey]?.[pm.category];
     if (!sheet) return;
     const rect = sheet.frames[lb.index];
-    const frameEl = document.getElementById("lightboxFrame");
-    frameEl.setAttribute("style", spriteStyle(sheet, rect));
+    document.getElementById("lightboxFrame").setAttribute("style", spriteStyle(sheet, rect));
 
     const catLabel = pm.category === "female" ? "Girl" : pm.category === "male" ? "Men" : "Couple";
     document.getElementById("lightboxCaption").textContent = `${catLabel} Pose #${lb.index + 1} of ${sheet.frames.length}`;
@@ -442,7 +461,7 @@
       <input type="number" min="1" value="1" placeholder="Day" class="stop-in-day" title="Day number" />
       <input type="text" placeholder="10:00 AM" class="stop-in-time" title="Time" />
       <input type="text" placeholder="Place name *" class="stop-in-place" required />
-      <input type="text" placeholder="Short note" class="stop-in-desc" />
+      <input type="text" placeholder="Note for us" class="stop-in-desc" />
       <button type="button" class="icon-close" style="width:30px;height:30px;font-size:16px" title="Remove">&times;</button>
     `;
     row.querySelector("button").addEventListener("click", () => row.remove());
@@ -478,7 +497,7 @@
       const dayNum = Math.max(1, Number(row.querySelector(".stop-in-day").value) || 1);
       const time = row.querySelector(".stop-in-time").value.trim() || "Flexible";
       const place = row.querySelector(".stop-in-place").value.trim();
-      const desc = row.querySelector(".stop-in-desc").value.trim() || "Added to our shared itinerary.";
+      const desc = row.querySelector(".stop-in-desc").value.trim() || "Added to our travel list together.";
       if (!place) return;
       if (!daysMap.has(dayNum)) {
         daysMap.set(dayNum, {
@@ -486,9 +505,9 @@
           date: startDate,
           shortLabel: `Day ${dayNum}`,
           title: `Day ${dayNum} in ${country}`,
-          theme: "Custom Itinerary",
+          theme: "Just the Two of Us",
           pace: "Flexible",
-          summary: "Planned together on duyvyspace.",
+          summary: `Exploring ${country} with Em Bé.`,
           stops: []
         });
       }
@@ -517,7 +536,7 @@
         title: `First Day in ${country}`,
         theme: "Arrival & Exploring",
         pace: "Flexible",
-        summary: "Ready to fill in our favorite spots.",
+        summary: `Ready to fill in our favorite stops for Em Bé.`,
         stops: []
       });
     }
@@ -529,14 +548,14 @@
     const newTrip = {
       id: `trip-${Date.now()}`,
       title,
-      subtitle: String(fd.get("subtitle") || "").trim() || `Our upcoming trip to ${country}`,
+      subtitle: String(fd.get("subtitle") || "").trim() || `A trip I'm planning for Em Bé in ${country}`,
       country,
       startDate,
       endDate,
       dateLabel: startDate && endDate ? `${startDate} → ${endDate}` : "Upcoming Trip",
       coverImage: "assets/images/places/mbs-skyline.webp",
       flights: flightSummary
-        ? [{ direction: "Flight Notes", airline: flightSummary, route: country, depart: startDate, arrive: endDate, duration: "Saved note", details: "" }]
+        ? [{ direction: "Flight Note", airline: flightSummary, route: country, depart: startDate, arrive: endDate, duration: "Saved note", details: "" }]
         : [],
       hotel: hotelName
         ? {
@@ -545,14 +564,15 @@
             mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hotelName} ${country}`)}`
           }
         : null,
-      eventsBanner: [],
       days: sortedDays
     };
 
     appState.customTrips.push(newTrip);
     appState.activeTripId = newTrip.id;
-    appState.activeDayFilter = "all";
+    appState.activeDayFilter = sortedDays[0]?.dayNumber || 1;
+    appState.travelViewMode = "detail";
     saveState();
+    updateHeroCounters();
     form.reset();
     document.getElementById("stopRowsContainer").innerHTML = "";
     closeAddTripModal();
@@ -560,7 +580,7 @@
   }
 
   // =========================================================
-  // GIFT VIEW (INTERACTIVE LETTER + VOICE + POEM)
+  // GIFT VIEW (CARD 1: LETTER + AUTO-PLAY SONG, CARD 2: LITTLE POEMS)
   // =========================================================
   function renderGifts() {
     const container = document.getElementById("giftContainer");
@@ -585,7 +605,7 @@
           <div class="envelope-stage" id="envelopeStage" style="display:${appState.giftVoice.envelopeOpen ? "none" : "flex"}">
             <div class="envelope-box" id="envelopeBox" role="button" tabindex="0" aria-label="Open letter envelope">
               <div class="envelope-address">${escapeHtml(letterGift.sealLabel)}</div>
-              <button type="button" class="wax-seal-btn" id="waxSealBtn">Vy</button>
+              <button type="button" class="wax-seal-btn" id="waxSealBtn">Em Bé</button>
               <span style="font-size:13px;color:var(--ink-soft)">${escapeHtml(letterGift.ribbonNote)}</span>
             </div>
           </div>
@@ -597,26 +617,29 @@
                   <button type="button" class="btn btn-primary btn-sm" id="btnVoicePlay">▶ Play My Voice</button>
                   <button type="button" class="btn-chip active" id="btnToggleLetterBg">♪ Soft Piano: On</button>
                 </div>
-                <span style="font-size:12.5px;color:var(--ink-mid)">Tap any paragraph to jump right there</span>
+                <span style="font-size:12px;color:var(--ink-mid)">Tap any line to jump right there</span>
               </div>
               <div class="voice-scrubber-row">
                 <span id="voiceTimeCur" style="font-size:12px;font-weight:600">0:00</span>
                 <input type="range" id="voiceSeek" min="0" max="100" value="0" aria-label="Voice narration progress" />
                 <span id="voiceTimeDur" style="font-size:12px;font-weight:600">0:00</span>
               </div>
+              <div class="voice-auto-banner ${appState.giftVoice.autoPlayedNotice ? "show" : ""}" id="voiceAutoBanner">
+                ♪ Finished reading — now playing “Chưa Gặp Đã Nhớ” for Em Bé!
+              </div>
             </div>
 
             <div class="letter-scroll" id="letterScroll">
-              <p style="color:var(--ink-soft)">Loading letter...</p>
+              <p style="color:var(--ink-soft)">Loading letter for Em Bé...</p>
             </div>
 
             <div class="letter-footer">
               <div>
-                <div class="script-accent" style="color:var(--rose-deep);font-size:28px">${escapeHtml(letterGift.signature)}</div>
+                <div class="script-accent" style="color:var(--vy-red);font-size:28px">${escapeHtml(letterGift.signature)}</div>
                 <p style="font-size:12.5px;color:var(--ink-soft)">${escapeHtml(letterGift.psNote)}</p>
               </div>
               <button type="button" class="btn btn-primary" id="btnPlayCompanionSong">
-                ♫ Listen to Song: Chưa Gặp Đã Nhớ
+                ♫ Play Song: Chưa Gặp Đã Nhớ
               </button>
             </div>
           </div>
@@ -625,13 +648,18 @@
         ${
           poemGift
             ? `<article class="poem-card">
-                <p class="eyebrow">${escapeHtml(poemGift.badge)} · ${escapeHtml(poemGift.date)}</p>
-                <h2 style="font-family:var(--font-serif);font-size:30px">${escapeHtml(poemGift.title)}</h2>
-                <p style="font-size:13.5px;color:var(--ink-mid);margin-top:4px">${escapeHtml(poemGift.prompt)}</p>
-                <div class="poem-lines">
-                  ${poemGift.lines.map((l) => `<div>${escapeHtml(l)}</div>`).join("")}
+                <p class="eyebrow">Gift #02 · Verse Written For You</p>
+                <h2 class="poem-card-title">${escapeHtml(poemGift.cardTitle || "Little Poems")}</h2>
+                <div class="poem-entry">
+                  <span class="stop-badge" style="margin-bottom:8px;display:inline-block">${escapeHtml(poemGift.date)}</span>
+                  <h3 style="font-family:var(--font-serif);font-size:26px">${escapeHtml(poemGift.title)}</h3>
+                  <p style="font-size:13.5px;color:var(--ink-mid);margin-top:4px">${escapeHtml(poemGift.subtitle)}</p>
+                  <p style="font-size:13.5px;color:var(--ink);font-style:italic;margin-top:10px">${escapeHtml(poemGift.prompt)}</p>
+                  <div class="poem-lines">
+                    ${poemGift.lines.map((l) => `<div>${escapeHtml(l)}</div>`).join("")}
+                  </div>
+                  <div style="font-size:13px;font-weight:600;color:var(--vy-red)">${escapeHtml(poemGift.signature)}</div>
                 </div>
-                <div style="font-size:13px;font-weight:600;color:var(--rose-deep)">${escapeHtml(poemGift.signature)}</div>
               </article>`
             : ""
         }
@@ -665,10 +693,14 @@
         if (seekEl && va.duration > 0) seekEl.value = String((va.currentTime / va.duration) * 100);
       });
 
+      // Automatically play "Chưa Gặp Đã Nhớ" when the letter finishes reading!
       va.addEventListener("ended", () => {
         appState.giftVoice.isPlaying = false;
+        appState.giftVoice.autoPlayedNotice = true;
         bg.pause();
         updateVoiceButtonUI();
+        document.getElementById("voiceAutoBanner")?.classList.add("show");
+        window.DuyVyPlayer?.playById(letterGift.companionSongId);
       });
 
       appState.giftVoice.voiceAudio = va;
@@ -727,7 +759,7 @@
         const res = await fetch(GIFTS[0].narrationJson);
         appState.giftVoice.segments = await res.json();
       } catch (_) {
-        scroll.innerHTML = `<p>Could not load letter transcript.</p>`;
+        scroll.innerHTML = `<p>Could not load letter text.</p>`;
         return;
       }
     }
@@ -793,6 +825,9 @@
       pauseGiftVoice();
     } else {
       window.DuyVyPlayer?.pause();
+      window.DuyVyPlayer?.primeForAutoplay(GIFTS[0].companionSongId);
+      appState.giftVoice.autoPlayedNotice = false;
+      document.getElementById("voiceAutoBanner")?.classList.remove("show");
       try {
         await va.play();
         appState.giftVoice.isPlaying = true;
@@ -840,7 +875,7 @@
     } else if (song.lyrics) {
       lyricsContent = escapeHtml(song.lyrics);
     } else {
-      lyricsContent = `<span style="color:var(--ink-soft)">No written lyric sheet attached for this track yet — press play and enjoy the song together.</span>`;
+      lyricsContent = `<span style="color:var(--ink-soft)">No written lyric sheet attached for this track yet — press play and listen with me, Em Bé.</span>`;
     }
 
     container.innerHTML = `
@@ -852,7 +887,7 @@
                 <div class="vinyl-hole"></div>
               </div>
               <div class="np-info">
-                <span class="stop-badge">${escapeHtml(song.tag || "For Vy")}</span>
+                <span class="stop-badge">${escapeHtml(song.tag || "For Em Bé")}</span>
                 <h2 id="musicNpTitle">${escapeHtml(song.title)}</h2>
                 <p id="musicNpStory">${escapeHtml(song.story || song.subtitle)}</p>
               </div>
@@ -866,24 +901,21 @@
 
             <div class="np-controls">
               <div class="np-btns">
-                <button type="button" class="round-btn ${snap.shuffle ? "active-toggle" : ""}" id="musicBtnShuffle" title="Shuffle">🔀</button>
                 <button type="button" class="round-btn" id="musicBtnPrev" title="Previous">⏮</button>
                 <button type="button" class="round-btn main" id="musicBtnPlay" title="Play or Pause">${snap.isPlaying ? "⏸" : "▶"}</button>
                 <button type="button" class="round-btn" id="musicBtnNext" title="Next">⏭</button>
-                <button type="button" class="round-btn ${snap.repeat !== "off" ? "active-toggle" : ""}" id="musicBtnRepeat" title="Repeat mode">
-                  ${snap.repeat === "one" ? "🔂" : "🔁"}
-                </button>
+                <button type="button" class="round-btn active-toggle" id="musicBtnPlayMode" title="${escapeHtml(snap.modeMeta?.label || "Loop All")}" aria-label="Playback mode">${snap.modeMeta?.icon || "🔁"}</button>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;width:140px">
+              <div style="display:flex;align-items:center;gap:8px;width:130px">
                 <span aria-hidden="true">🔊</span>
-                <input type="range" id="musicVolume" min="0" max="1" step="0.02" value="${snap.volume}" style="width:100%;accent-color:var(--rose)" aria-label="Music volume" />
+                <input type="range" id="musicVolume" min="0" max="1" step="0.02" value="${snap.volume}" style="width:100%;accent-color:var(--vy-red)" aria-label="Music volume" />
               </div>
             </div>
           </article>
 
           <article class="playlist-card" style="margin-top:20px">
             <p class="eyebrow">Playlist · ${SONGS.length} Original Songs</p>
-            <h3 style="font-family:var(--font-serif);font-size:26px">All Songs for Vy</h3>
+            <h3 style="font-family:var(--font-serif);font-size:26px">All Songs I Wrote for Em Bé</h3>
             <div class="playlist-items">
               ${SONGS.map((s, idx) => {
                 const active = idx === snap.index ? "active" : "";
@@ -921,7 +953,6 @@
     const vinyl = document.getElementById("musicVinyl");
     const npTitle = document.getElementById("musicNpTitle");
 
-    // If song changed, re-render full music panel cleanly
     if (npTitle && npTitle.textContent !== snap.song.title) {
       renderMusic();
       return;
@@ -949,18 +980,27 @@
   // =========================================================
   function bindEvents() {
     document.addEventListener("click", (e) => {
+      const openTripCard = e.target.closest("[data-open-trip]");
+      if (openTripCard) {
+        appState.activeTripId = openTripCard.dataset.openTrip;
+        appState.travelViewMode = "detail";
+        appState.activeDayFilter = 1;
+        renderTravel();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      if (e.target.closest("#btnBackToTrips")) {
+        appState.travelViewMode = "gallery";
+        renderTravel();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
       const routeLink = e.target.closest("[data-route]");
       if (routeLink) {
         e.preventDefault();
         setRoute(routeLink.dataset.route);
-        return;
-      }
-
-      const tripTab = e.target.closest("[data-trip-id]");
-      if (tripTab) {
-        appState.activeTripId = tripTab.dataset.tripId;
-        appState.activeDayFilter = "all";
-        renderTravel();
         return;
       }
 
@@ -969,15 +1009,16 @@
         const id = delTrip.dataset.deleteTrip;
         appState.customTrips = appState.customTrips.filter((t) => t.id !== id);
         appState.activeTripId = DEFAULT_TRIPS[0].id;
+        appState.travelViewMode = "gallery";
         saveState();
+        updateHeroCounters();
         renderTravel();
         return;
       }
 
       const dayTab = e.target.closest("[data-day-filter]");
       if (dayTab) {
-        const val = dayTab.dataset.dayFilter;
-        appState.activeDayFilter = val === "all" ? "all" : Number(val);
+        appState.activeDayFilter = Number(dayTab.dataset.dayFilter);
         renderTravel();
         return;
       }
@@ -1035,8 +1076,7 @@
       if (e.target.closest("#musicBtnPlay")) { window.DuyVyPlayer.togglePlay(); return; }
       if (e.target.closest("#musicBtnNext")) { window.DuyVyPlayer.next(); return; }
       if (e.target.closest("#musicBtnPrev")) { window.DuyVyPlayer.prev(); return; }
-      if (e.target.closest("#musicBtnShuffle")) { window.DuyVyPlayer.toggleShuffle(); renderMusic(); return; }
-      if (e.target.closest("#musicBtnRepeat")) { window.DuyVyPlayer.cycleRepeat(); renderMusic(); return; }
+      if (e.target.closest("#musicBtnPlayMode")) { window.DuyVyPlayer.cyclePlayMode(); renderMusic(); return; }
     });
 
     document.addEventListener("input", (e) => {
@@ -1044,7 +1084,6 @@
       if (e.target.id === "musicVolume") window.DuyVyPlayer.setVolume(e.target.value);
     });
 
-    // Modal & Lightbox buttons
     document.getElementById("btnClosePoseModal")?.addEventListener("click", closePoseModal);
     document.getElementById("poseModal")?.addEventListener("click", (e) => {
       if (e.target.id === "poseModal") closePoseModal();
@@ -1075,7 +1114,6 @@
       }
     });
 
-    // Add Trip modal
     document.getElementById("btnOpenAddTrip")?.addEventListener("click", openAddTripModal);
     document.getElementById("btnCloseAddTrip")?.addEventListener("click", closeAddTripModal);
     document.getElementById("btnCancelAddTrip")?.addEventListener("click", closeAddTripModal);
@@ -1094,7 +1132,8 @@
     appState.customTrips = local.customTrips;
     appState.favoritePoses = local.favoritePoses;
 
-    updateCountdowns();
+    updateHeroCounters();
+    setInterval(updateHeroCounters, 1000);
     bindEvents();
     renderTravel();
     renderGifts();
@@ -1113,10 +1152,7 @@
     window.DuyVySync?.hydrateState((merged) => {
       appState.customTrips = merged.customTrips || [];
       appState.favoritePoses = merged.favoritePoses || [];
-      const syncBadge = document.getElementById("syncBadge");
-      if (syncBadge) {
-        syncBadge.textContent = window.DuyVySync.isCloudEnabled() ? "Cloud + Local Sync" : "Saved locally";
-      }
+      updateHeroCounters();
       renderTravel();
     });
   });
