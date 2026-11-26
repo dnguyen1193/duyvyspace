@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Duy &amp; Vy Space — Travel, Gifts &amp; Music</title>
+  <meta name="description" content="Duy &amp; Vy's shared home for our travels together, handcrafted gifts, and original songs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <!-- Optional Firebase compat SDK for cross-device sync (falls back cleanly to localStorage) -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#home" class="brand" data-route="home">
+        <span class="brand-mark" aria-hidden="true">DV</span>
+        <span class="brand-copy">
+          <strong>Duy &amp; Vy</strong>
+          <small>duyvyspace</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active" data-route="home">Home</a>
+        <a href="#travel" class="nav-link" data-route="travel">Travel</a>
+        <a href="#gift" class="nav-link" data-route="gift">Gift</a>
+        <a href="#music" class="nav-link" data-route="music">Music</a>
+      </nav>
+
+      <div class="header-pill" id="headerCountdown" title="Countdown to Singapore">
+        Dec 18 · Singapore
+      </div>
+    </div>
+  </header>
+
+  <main id="appMain" class="app-main">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active" aria-labelledby="homeHeroTitle">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-content">
+            <p class="eyebrow">Our Little Corner of the World</p>
+            <h1 id="homeHeroTitle">Duy &amp; Vy's <em>Shared Space</em></h1>
+            <p class="hero-lead">
+              A home built for the trips we take together, the letters and little gifts made by hand, and the songs written just for you.
+            </p>
+            <div class="hero-meta-row">
+              <div class="countdown-chip" id="heroCountdown">Loading countdown...</div>
+              <div class="sync-chip" id="syncBadge">Saved locally</div>
+            </div>
+            <div class="hero-actions">
+              <a href="#travel" class="btn btn-primary" data-route="travel">Explore Singapore Trip</a>
+              <a href="#gift" class="btn btn-outline" data-route="gift">Open Your Letter</a>
+              <a href="#music" class="btn btn-ghost" data-route="music">Listen to Our Songs</a>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <img src="assets/images/hero-cover.webp" alt="Duy and Vy together in Singapore" class="hero-img" />
+            <div class="hero-caption">
+              <span class="script-accent">First adventure together</span>
+              <strong>Singapore · Dec 18–22, 2026</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <p class="eyebrow">Three Chapters</p>
+          <h2>Everything we share, in one place</h2>
+        </div>
+
+        <div class="theme-grid">
+          <article class="theme-card" data-route-card="travel">
+            <div class="theme-thumb">
+              <img src="assets/images/places/mbs-skyline.webp" alt="Marina Bay skyline in Singapore" loading="lazy" />
+              <span class="theme-badge">Trip #1 Ready</span>
+            </div>
+            <div class="theme-body">
+              <span class="theme-kicker">01 · Travel</span>
+              <h3>Our Journeys Together</h3>
+              <p>Day-by-day timelines, flight &amp; hotel cards, Google Maps shortcuts, December events, and 810 personalized pose ideas across Singapore — plus room to add every future trip.</p>
+              <a href="#travel" class="btn btn-primary btn-sm" data-route="travel">Open Travel Planner</a>
+            </div>
+          </article>
+
+          <article class="theme-card" data-route-card="gift">
+            <div class="theme-thumb">
+              <div class="gift-preview-art">
+                <div class="mini-envelope">
+                  <div class="mini-seal">Vy</div>
+                </div>
+              </div>
+              <span class="theme-badge">Voice + Letter</span>
+            </div>
+            <div class="theme-body">
+              <span class="theme-kicker">02 · Gift</span>
+              <h3>Letters &amp; Keepsakes</h3>
+              <p>Break the wax seal on <em>Chưa Gặp Đã Nhớ — Thư Gửi Vy</em>, read every line while listening to my recorded voice with soft background music, and revisit poems made for you.</p>
+              <a href="#gift" class="btn btn-primary btn-sm" data-route="gift">Open Gifts</a>
+            </div>
+          </article>
+
+          <article class="theme-card" data-route-card="music">
+            <div class="theme-thumb">
+              <img src="assets/images/places/national-stadium.webp" alt="Concert lights and music" loading="lazy" />
+              <span class="theme-badge">7 Original Songs</span>
+            </div>
+            <div class="theme-body">
+              <span class="theme-kicker">03 · Music</span>
+              <h3>Songs Written for Vy</h3>
+              <p>Play all 7 songs I wrote for you with full Vietnamese lyrics, synchronized sing-along highlights, and a floating player in the bottom-right corner across every page.</p>
+              <a href="#music" class="btn btn-primary btn-sm" data-route="music">Open Music Player</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAVEL VIEW -->
+    <section id="view-travel" class="view" aria-labelledby="travelPageTitle">
+      <div class="container">
+        <div class="page-banner">
+          <div>
+            <p class="eyebrow">Chapter 01 · Travel Together</p>
+            <h1 id="travelPageTitle">Our Trips &amp; Itineraries</h1>
+            <p class="page-sub">Every timeline, landmark photo, Google Maps pin, and photo pose collection we plan together.</p>
+          </div>
+          <div class="banner-actions">
+            <button type="button" class="btn btn-primary" id="btnOpenAddTrip">+ Add New Trip</button>
+          </div>
+        </div>
+
+        <!-- Trip Selector Bar -->
+        <div class="trip-switcher" id="tripSwitcher" role="tablist" aria-label="Select Trip"></div>
+
+        <!-- Active Trip Content -->
+        <div id="tripDetailContainer"></div>
+      </div>
+    </section>
+
+    <!-- GIFT VIEW -->
+    <section id="view-gift" class="view" aria-labelledby="giftPageTitle">
+      <div class="container">
+        <div class="page-banner">
+          <div>
+            <p class="eyebrow">Chapter 02 · Handcrafted Keepsakes</p>
+            <h1 id="giftPageTitle">Gifts Made for Vy</h1>
+            <p class="page-sub">Letters, recorded voice notes, and heartfelt words preserved exactly as I wrote them for you.</p>
+          </div>
+        </div>
+
+        <div id="giftContainer"></div>
+      </div>
+    </section>
+
+    <!-- MUSIC VIEW -->
+    <section id="view-music" class="view" aria-labelledby="musicPageTitle">
+      <div class="container">
+        <div class="page-banner">
+          <div>
+            <p class="eyebrow">Chapter 03 · Our Soundtrack</p>
+            <h1 id="musicPageTitle">Songs I Wrote for Vy</h1>
+            <p class="page-sub">Seven original tracks from across eleven time zones. Keep playing from any page using the bottom-right player.</p>
+          </div>
+        </div>
+
+        <div id="musicContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Made with care by Duy for Phương Vy · <strong>duyvyspace</strong></span>
+      <span class="footer-links">
+        <a href="#home" data-route="home">Home</a> ·
+        <a href="#travel" data-route="travel">Travel</a> ·
+        <a href="#gift" data-route="gift">Gift</a> ·
+        <a href="#music" data-route="music">Music</a>
+      </span>
+    </div>
+  </footer>
+
+  <!-- POSE COLLECTION MODAL -->
+  <div id="poseModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="poseModalTitle">
+    <div class="modal-sheet pose-modal-sheet">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Pose Suggestions · 30 Frames</p>
+          <h2 id="poseModalTitle">Pose Collection</h2>
+          <p id="poseModalSub" class="modal-sub"></p>
+        </div>
+        <button type="button" class="icon-close" id="btnClosePoseModal" aria-label="Close pose modal">&times;</button>
+      </div>
+
+      <div class="pose-toolbar">
+        <div class="pose-tabs" role="tablist" aria-label="Pose Categories">
+          <button type="button" class="pose-tab active" data-pose-cat="female">Girl (10)</button>
+          <button type="button" class="pose-tab" data-pose-cat="male">Men (10)</button>
+          <button type="button" class="pose-tab" data-pose-cat="couple">Couple (10)</button>
+        </div>
+        <button type="button" class="btn-chip" id="btnToggleFavPoses">
+          <span aria-hidden="true">♥</span> Favorites (<span id="favPoseCount">0</span>)
+        </button>
+      </div>
+
+      <div id="poseTipsBox" class="pose-tips-box"></div>
+      <div id="poseGrid" class="pose-grid"></div>
+    </div>
+  </div>
+
+  <!-- POSE LIGHTBOX -->
+  <div id="poseLightbox" class="lightbox-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Pose Lightbox">
+    <button type="button" class="lightbox-close" id="btnCloseLightbox" aria-label="Close lightbox">&times;</button>
+    <button type="button" class="lightbox-nav prev" id="btnPrevPose" aria-label="Previous pose">&#8249;</button>
+    <div class="lightbox-stage">
+      <div id="lightboxFrame" class="lightbox-frame"></div>
+      <div class="lightbox-bar">
+        <div>
+          <strong id="lightboxCaption">Pose 1 of 10</strong>
+          <span id="lightboxPlace" class="lightbox-place"></span>
+        </div>
+        <div class="lightbox-actions">
+          <button type="button" class="btn btn-sm btn-outline-light" id="btnFavLightbox">♥ Save Favorite</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="lightbox-nav next" id="btnNextPose" aria-label="Next pose">&#8250;</button>
+  </div>
+
+  <!-- ADD NEW TRIP MODAL -->
+  <div id="addTripModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="addTripModalTitle">
+    <div class="modal-sheet trip-modal-sheet">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Plan Together</p>
+          <h2 id="addTripModalTitle">Add a New Trip</h2>
+          <p class="modal-sub">Save a new destination and build your day-by-day stops together.</p>
+        </div>
+        <button type="button" class="icon-close" id="btnCloseAddTrip" aria-label="Close add trip modal">&times;</button>
+      </div>
+
+      <form id="addTripForm" class="trip-form">
+        <div class="form-row">
+          <label>
+            Trip Title *
+            <input type="text" name="title" required placeholder="e.g., Tokyo Spring Cherry Blossoms" />
+          </label>
+          <label>
+            Destination / Country *
+            <input type="text" name="country" required placeholder="e.g., Japan" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Start Date *
+            <input type="date" name="startDate" required />
+          </label>
+          <label>
+            End Date *
+            <input type="date" name="endDate" required />
+          </label>
+        </div>
+        <label>
+          Subtitle / Vibe
+          <input type="text" name="subtitle" placeholder="e.g., Cafes, shrines, and sakura walks together" />
+        </label>
+        <div class="form-row">
+          <label>
+            Flight Summary (Optional)
+            <input type="text" name="flightSummary" placeholder="e.g., ANA · SGN → HND" />
+          </label>
+          <label>
+            Hotel Name (Optional)
+            <input type="text" name="hotelName" placeholder="e.g., Hotel Gracery Shinjuku" />
+          </label>
+        </div>
+
+        <div class="stops-builder-header">
+          <strong>Initial Itinerary Stops</strong>
+          <button type="button" class="btn btn-sm btn-outline" id="btnAddStopRow">+ Add Stop</button>
+        </div>
+        <div id="stopRowsContainer" class="stop-rows"></div>
+
+        <div class="form-footer">
+          <button type="button" class="btn btn-ghost" id="btnCancelAddTrip">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Trip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PERSISTENT BOTTOM-RIGHT FLOATING MUSIC PLAYER -->
+  <aside id="floatingPlayer" class="floating-player" aria-label="Music Player">
+    <div class="fp-drawer" id="fpDrawer" aria-hidden="true">
+      <div class="fp-drawer-header">
+        <div>
+          <span class="fp-eyebrow">Now Playing</span>
+          <strong id="fpDrawerTitle">Chưa Gặp Đã Nhớ</strong>
+          <small id="fpDrawerSub">Companion song to my first letter for Vy</small>
+        </div>
+        <button type="button" class="fp-icon-btn" id="fpBtnCollapse" aria-label="Collapse player">✕</button>
+      </div>
+
+      <div class="fp-progress-wrap">
+        <input type="range" id="fpSeek" class="fp-range" min="0" max="100" value="0" aria-label="Song progress" />
+        <div class="fp-times">
+          <span id="fpTimeCur">0:00</span>
+          <span id="fpTimeDur">0:00</span>
+        </div>
+      </div>
+
+      <div class="fp-controls">
+        <button type="button" class="fp-ctrl-btn" id="fpBtnPrev" title="Previous song" aria-label="Previous song">⏮</button>
+        <button type="button" class="fp-ctrl-btn fp-play-main" id="fpBtnPlayMain" title="Play or pause" aria-label="Play or pause">▶</button>
+        <button type="button" class="fp-ctrl-btn" id="fpBtnNext" title="Next song" aria-label="Next song">⏭</button>
+        <div class="fp-vol-wrap">
+          <span aria-hidden="true">🔊</span>
+          <input type="range" id="fpVolume" class="fp-vol-range" min="0" max="1" step="0.02" value="0.85" aria-label="Volume" />
+        </div>
+      </div>
+
+      <div class="fp-queue-label">Switch Song Quickly</div>
+      <div class="fp-queue-list" id="fpQueueList"></div>
+    </div>
+
+    <div class="fp-pill" id="fpPill">
+      <button type="button" class="fp-disc-btn" id="fpBtnToggleDrawer" title="Open song switcher" aria-label="Open song switcher">
+        <span class="fp-disc" id="fpDisc">♪</span>
+      </button>
+      <button type="button" class="fp-track-meta" id="fpTrackMetaBtn" title="Open song switcher">
+        <span class="fp-track-name" id="fpPillTitle">Chưa Gặp Đã Nhớ</span>
+        <span class="fp-track-status" id="fpPillStatus">Tap to play · 7 songs</span>
+      </button>
+      <button type="button" class="fp-pill-action" id="fpBtnPrevMini" title="Previous song" aria-label="Previous song">⏮</button>
+      <button type="button" class="fp-pill-play" id="fpBtnPlay" title="Play or pause" aria-label="Play or pause">▶</button>
+      <button type="button" class="fp-pill-action" id="fpBtnNextMini" title="Next song" aria-label="Next song">⏭</button>
+    </div>
+  </aside>
+
+  <!-- DATA & APPLICATION SCRIPTS -->
+  <script src="assets/js/data-poses.js"></script>
+  <script src="assets/js/data-trips.js"></script>
+  <script src="assets/js/data-gifts.js"></script>
+  <script src="assets/js/data-music.js"></script>
+  <script src="assets/js/firebase-sync.js"></script>
+  <script src="assets/js/player.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
