@@ -16,6 +16,13 @@
     listeners: new Set()
   };
 
+  const PLAYER_ICONS = {
+    play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><polygon points="8.5 5 19.5 12 8.5 19"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="2.4" height="14" rx="1"/><polygon points="18.5 5.5 9 12 18.5 18.5"/></svg>',
+    next: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><polygon points="5.5 5.5 15 12 5.5 18.5"/><rect x="16.6" y="5" width="2.4" height="14" rx="1"/></svg>'
+  };
+
   const MODE_META = {
     loop: {
       icon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
@@ -280,7 +287,7 @@
       fab.title = state.isPlaying ? `Playing: ${song.title}` : "Music for Em Bé";
     }
     if (disc) disc.classList.toggle("playing", state.isPlaying);
-    if (btnPlayMain) btnPlayMain.textContent = state.isPlaying ? "⏸" : "▶";
+    if (btnPlayMain) btnPlayMain.innerHTML = state.isPlaying ? PLAYER_ICONS.pause : PLAYER_ICONS.play;
     if (drawerTitle) drawerTitle.textContent = song.title;
     if (drawerSub) drawerSub.textContent = song.subtitle;
 
@@ -382,6 +389,7 @@
     toggleLyrics,
     formatTime,
     getSnapshot,
+    icons: PLAYER_ICONS,
     subscribe(fn) {
       state.listeners.add(fn);
       return () => state.listeners.delete(fn);

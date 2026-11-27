@@ -1619,9 +1619,15 @@ button, input, textarea, select {
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
-  font-size: 15px;
-  display: inline-grid;
-  place-items: center;
+  padding: 0;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.round-btn svg {
+  display: block;
 }
 
 .round-btn.main {
@@ -1724,8 +1730,11 @@ button, input, textarea, select {
   background: linear-gradient(135deg, var(--vy-red), var(--gold));
   color: #fff;
   cursor: pointer;
-  display: grid;
-  place-items: center;
+  padding: 0;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   box-shadow: 0 12px 28px rgba(38, 12, 22, 0.34);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1740,11 +1749,16 @@ button, input, textarea, select {
 }
 
 .fp-disc {
-  display: inline-block;
-  font-size: 20px;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
   animation: spinDisc 6s linear infinite;
   animation-play-state: paused;
+}
+
+.fp-disc svg, .fp-ctrl-btn svg {
+  display: block;
 }
 
 .fp-disc.playing {
@@ -1837,8 +1851,11 @@ button, input, textarea, select {
   color: #fff;
   cursor: pointer;
   flex-shrink: 0;
-  display: inline-grid;
-  place-items: center;
+  padding: 0;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: background 0.18s ease, transform 0.15s ease;
 }
 
