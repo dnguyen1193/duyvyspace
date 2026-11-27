@@ -173,7 +173,7 @@
           <p><strong>Depart:</strong> ${escapeHtml(f.depart)}</p>
           <p><strong>Arrive:</strong> ${escapeHtml(f.arrive)}</p>
           <p><strong>Flight:</strong> ${escapeHtml(f.duration)}</p>
-          <p>${escapeHtml(f.details)}</p>
+          ${f.details ? `<p>${escapeHtml(f.details)}</p>` : ""}
         </article>`
       )
       .join("");
@@ -199,9 +199,17 @@
       <div class="day-controls">
         <div class="day-tabs" role="tablist">
           ${trip.days
-            .map(
-              (d) => `<button type="button" class="day-tab ${appState.activeDayFilter === d.dayNumber ? "active" : ""}" data-day-filter="${d.dayNumber}">${escapeHtml(d.shortLabel)}</button>`
-            )
+            .map((d) => {
+              const parts = (d.shortLabel || `Day ${d.dayNumber}`).split("·").map((s) => s.trim());
+              const dayNumLabel = parts[0] || `Day ${d.dayNumber}`;
+              const datePart = parts[1] || "";
+              const tagPart = d.shortTag || "";
+              return `<button type="button" class="day-tab ${appState.activeDayFilter === d.dayNumber ? "active" : ""}" data-day-filter="${d.dayNumber}">
+                <span class="day-tab-num">${escapeHtml(dayNumLabel)}</span>
+                ${datePart ? `<span class="day-tab-date">${escapeHtml(datePart)}</span>` : ""}
+                ${tagPart ? `<span class="day-tab-tag">${escapeHtml(tagPart)}</span>` : ""}
+              </button>`;
+            })
             .join("")}
         </div>
         <button type="button" class="btn-chip ${appState.showOptionalStops ? "active" : ""}" id="btnToggleOptionalStops">
@@ -621,7 +629,7 @@
               </div>
               <div class="voice-scrubber-row">
                 <span id="voiceTimeCur" style="font-size:12px;font-weight:600">0:00</span>
-                <input type="range" id="voiceSeek" min="0" max="100" value="0" aria-label="Voice narration progress" />
+                <input type="range" id="voiceSeek" min="0" max="100" step="0.1" value="0" aria-label="Voice narration progress" />
                 <span id="voiceTimeDur" style="font-size:12px;font-weight:600">0:00</span>
               </div>
               <div class="voice-auto-banner ${appState.giftVoice.autoPlayedNotice ? "show" : ""}" id="voiceAutoBanner">
@@ -674,23 +682,62 @@
     const letterGift = GIFTS[0];
     if (!appState.giftVoice.voiceAudio) {
       const va = new Audio(letterGift.narrationAudio);
-      va.preload = "metadata";
+      va.preload = "auto";
       const bg = new Audio(letterGift.bgAudio);
-      bg.preload = "metadata";
+      bg.preload = "auto";
       bg.loop = true;
       bg.volume = 0.22;
 
+      // Buffer full voice MP3 as an in-memory Blob URL so clicking/seeking anywhere is 100% instant & accurate
+      fetch(letterGift.narrationAudio)
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((blob) => {
+          if (!blob) return;
+          const blobUrl = URL.createObjectURL(blob);
+          const wasPlaying = !va.paused;
+          const prevTime = va.currentTime || 0;
+          va.src = blobUrl;
+          va.load();
+          va.addEventListener(
+            "loadedmetadata",
+            () => {
+              if (prevTime > 0 && prevTime < va.duration) {
+                va.currentTime = prevTime;
+              }
+              if (wasPlaying) va.play().catch(() => {});
+            },
+            { once: true }
+          );
+        })
+        .catch(() => {});
+
+      const applyPendingSeek = () => {
+        if (appState.giftVoice.pendingSeekPct != null && Number.isFinite(va.duration) && va.duration > 0) {
+          const pct = appState.giftVoice.pendingSeekPct;
+          appState.giftVoice.pendingSeekPct = null;
+          seekVoiceToPercent(pct, true);
+        }
+      };
+
       va.addEventListener("loadedmetadata", () => {
         const durEl = document.getElementById("voiceTimeDur");
-        if (durEl) durEl.textContent = window.DuyVyPlayer.formatTime(va.duration);
+        if (durEl && Number.isFinite(va.duration)) {
+          durEl.textContent = window.DuyVyPlayer.formatTime(va.duration);
+        }
+        applyPendingSeek();
       });
 
+      va.addEventListener("canplay", applyPendingSeek);
+
       va.addEventListener("timeupdate", () => {
+        if (appState.giftVoice.isSeeking) return;
         updateVoiceHighlight(va.currentTime);
         const curEl = document.getElementById("voiceTimeCur");
         const seekEl = document.getElementById("voiceSeek");
         if (curEl) curEl.textContent = window.DuyVyPlayer.formatTime(va.currentTime);
-        if (seekEl && va.duration > 0) seekEl.value = String((va.currentTime / va.duration) * 100);
+        if (seekEl && Number.isFinite(va.duration) && va.duration > 0) {
+          seekEl.value = String((va.currentTime / va.duration) * 100);
+        }
       });
 
       // Automatically play "Chưa Gặp Đã Nhớ" when the letter finishes reading!
@@ -705,6 +752,39 @@
 
       appState.giftVoice.voiceAudio = va;
       appState.giftVoice.bgAudio = bg;
+    }
+
+    function seekVoiceToPercent(pct, autoplay = true) {
+      const va = appState.giftVoice.voiceAudio;
+      const bg = appState.giftVoice.bgAudio;
+      if (!va) return;
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      if (!Number.isFinite(va.duration) || va.duration <= 0) {
+        appState.giftVoice.pendingSeekPct = clamped;
+        va.load();
+        return;
+      }
+      const targetSec = Math.min(Math.max(0, (clamped / 100) * va.duration), Math.max(0, va.duration - 0.15));
+      va.currentTime = targetSec;
+      updateVoiceHighlight(targetSec);
+      const curEl = document.getElementById("voiceTimeCur");
+      const seekEl = document.getElementById("voiceSeek");
+      if (curEl) curEl.textContent = window.DuyVyPlayer.formatTime(targetSec);
+      if (seekEl) seekEl.value = String(clamped);
+
+      if (autoplay) {
+        window.DuyVyPlayer?.pause();
+        window.DuyVyPlayer?.primeForAutoplay(GIFTS[0].companionSongId);
+        appState.giftVoice.autoPlayedNotice = false;
+        document.getElementById("voiceAutoBanner")?.classList.remove("show");
+        va.play()
+          .then(() => {
+            appState.giftVoice.isPlaying = true;
+            if (appState.giftVoice.bgEnabled && bg) bg.play().catch(() => {});
+            updateVoiceButtonUI();
+          })
+          .catch(() => {});
+      }
     }
 
     const openEnvelope = () => {
@@ -738,12 +818,34 @@
       else if (appState.giftVoice.isPlaying) appState.giftVoice.bgAudio?.play().catch(() => {});
     });
 
-    document.getElementById("voiceSeek")?.addEventListener("input", (e) => {
-      const va = appState.giftVoice.voiceAudio;
-      if (va && va.duration > 0) {
-        va.currentTime = (Number(e.target.value) / 100) * va.duration;
-      }
-    });
+    const voiceSeek = document.getElementById("voiceSeek");
+    if (voiceSeek) {
+      const beginDrag = () => { appState.giftVoice.isSeeking = true; };
+      const endDrag = () => {
+        if (!appState.giftVoice.isSeeking) return;
+        appState.giftVoice.isSeeking = false;
+        seekVoiceToPercent(voiceSeek.value, true);
+      };
+      voiceSeek.addEventListener("pointerdown", beginDrag);
+      voiceSeek.addEventListener("touchstart", beginDrag, { passive: true });
+      voiceSeek.addEventListener("pointerup", endDrag);
+      voiceSeek.addEventListener("touchend", endDrag);
+      voiceSeek.addEventListener("input", () => {
+        const va = appState.giftVoice.voiceAudio;
+        if (va && Number.isFinite(va.duration) && va.duration > 0) {
+          const previewSec = (Number(voiceSeek.value) / 100) * va.duration;
+          const curEl = document.getElementById("voiceTimeCur");
+          if (curEl) curEl.textContent = window.DuyVyPlayer.formatTime(previewSec);
+        }
+        if (!appState.giftVoice.isSeeking) {
+          seekVoiceToPercent(voiceSeek.value, true);
+        }
+      });
+      voiceSeek.addEventListener("change", () => {
+        appState.giftVoice.isSeeking = false;
+        seekVoiceToPercent(voiceSeek.value, true);
+      });
+    }
 
     document.getElementById("btnPlayCompanionSong")?.addEventListener("click", () => {
       pauseGiftVoice();
@@ -904,7 +1006,7 @@
                 <button type="button" class="round-btn" id="musicBtnPrev" title="Previous">⏮</button>
                 <button type="button" class="round-btn main" id="musicBtnPlay" title="Play or Pause">${snap.isPlaying ? "⏸" : "▶"}</button>
                 <button type="button" class="round-btn" id="musicBtnNext" title="Next">⏭</button>
-                <button type="button" class="round-btn active-toggle" id="musicBtnPlayMode" title="${escapeHtml(snap.modeMeta?.label || "Loop All")}" aria-label="Playback mode">${snap.modeMeta?.icon || "🔁"}</button>
+                <button type="button" class="round-btn" id="musicBtnPlayMode" title="${escapeHtml(snap.modeMeta?.label || "Loop All")}" aria-label="Playback mode">${snap.modeMeta?.icon || "🔁"}</button>
               </div>
               <div style="display:flex;align-items:center;gap:8px;width:130px">
                 <span aria-hidden="true">🔊</span>

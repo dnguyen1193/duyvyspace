@@ -15,8 +15,8 @@ window.TRIPS_DATA = [
         route: "SGN (Terminal 2) → SIN (Changi)",
         depart: "12:10 PM (Ho Chi Minh City)",
         arrive: "3:30 PM (Singapore · SGT)",
-        duration: "2h 20m · Seats 46A & 46B",
-        details: "Side-by-side seats 46A & 46B · 7 kg carry-on + 30 kg checked bag each · Arrival terminal updates on airline app"
+        duration: "2h 20m · Economy",
+        details: ""
       },
       {
         direction: "Flying Home · Tue, Dec 22, 2026",
@@ -25,7 +25,7 @@ window.TRIPS_DATA = [
         depart: "5:30 PM (Singapore · SGT)",
         arrive: "6:40 PM (Ho Chi Minh City)",
         duration: "2h 10m · Economy",
-        details: "7 kg carry-on + 25 kg checked bag each · I'll get us to Changi Terminal 2 around 2:30 PM"
+        details: ""
       }
     ],
     hotel: {
@@ -33,7 +33,7 @@ window.TRIPS_DATA = [
       address: "10 Coleman Street, Singapore 179809",
       checkIn: "Fri, Dec 18, 2026 · 3:00 PM onwards",
       checkOut: "Tue, Dec 22, 2026 · by 12:00 PM",
-      room: "Our cozy home base in the Civic District — steps from Fort Canning, City Hall MRT & the river",
+      room: "",
       photo: "assets/images/places/grand-park.webp",
       mapUrl: "https://www.google.com/maps/search/?api=1&query=Grand+Park+City+Hall+Singapore+10+Coleman+Street"
     },
@@ -42,6 +42,7 @@ window.TRIPS_DATA = [
         dayNumber: 1,
         date: "2026-12-18",
         shortLabel: "Day 1 · Dec 18",
+        shortTag: "Arrival",
         title: "Landing in Singapore & Christmas Lights",
         theme: "Jewel Waterfall · BTS Showcase · Fort Canning Christmas Market",
         pace: "Easy First Evening",
@@ -134,6 +135,7 @@ window.TRIPS_DATA = [
         dayNumber: 2,
         date: "2026-12-19",
         shortLabel: "Day 2 · Dec 19",
+        shortTag: "Universal",
         title: "Universal Studios Singapore Day",
         theme: "A Universal Christmas · Rides · BTS Lightscape & Fireworks",
         pace: "Full Fun Day · Paced with AC Breaks",
@@ -225,6 +227,7 @@ window.TRIPS_DATA = [
         dayNumber: 3,
         date: "2026-12-20",
         shortLabel: "Day 3 · Dec 20",
+        shortTag: "BTS Concert",
         title: "BTS World Tour 'ARIRANG' Concert Day",
         theme: "Easy Morning · Recharge · National Stadium 7:00 PM",
         pace: "Save Energy for Tonight",
@@ -316,6 +319,7 @@ window.TRIPS_DATA = [
         dayNumber: 4,
         date: "2026-12-21",
         shortLabel: "Day 4 · Dec 21",
+        shortTag: "Marina Bay",
         title: "Studio Ghibli, Marina Bay & Christmas Wonderland",
         theme: "West Lawn Ghibli · Golden Hour Bay · Spectra & Supertrees",
         pace: "Scenic · Midday Rest Before Evening",
@@ -464,6 +468,7 @@ window.TRIPS_DATA = [
         dayNumber: 5,
         date: "2026-12-22",
         shortLabel: "Day 5 · Dec 22",
+        shortTag: "Chinatown",
         title: "Chinatown Morning & Flying Home Together",
         theme: "Pagoda Street · Temples · Maxwell Chicken Rice · Changi",
         pace: "Easy Morning · Smooth Airport Buffer",

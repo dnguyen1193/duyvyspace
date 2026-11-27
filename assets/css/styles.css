@@ -486,24 +486,32 @@ button, input, textarea, select {
   box-shadow: var(--shadow-md);
 }
 
-.theme-thumb {
+.theme-icon-stage {
   position: relative;
-  height: 195px;
-  overflow: hidden;
-  background: var(--blush);
+  height: 158px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #fff8f2, #fbe9ee);
+  border-bottom: 1px solid var(--line);
 }
 
-.theme-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.theme-cute-icon {
+  width: 108px;
+  height: 108px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(133, 24, 48, 0.12));
+  transition: transform 0.25s ease;
+}
+
+.theme-card:hover .theme-cute-icon {
+  transform: scale(1.07) translateY(-2px);
 }
 
 .theme-badge {
   position: absolute;
   top: 12px;
   right: 12px;
-  background: rgba(28, 16, 20, 0.8);
+  background: rgba(28, 16, 20, 0.82);
   color: #fff;
   font-size: 11px;
   font-weight: 600;
@@ -512,42 +520,11 @@ button, input, textarea, select {
   backdrop-filter: blur(6px);
 }
 
-.gift-preview-art {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #f9e2e7, #f6e6d5);
-  display: grid;
-  place-items: center;
-}
-
-.mini-envelope {
-  width: 164px;
-  height: 106px;
-  background: #fffdf8;
-  border: 1px solid #e6cfd6;
-  border-radius: 14px;
-  box-shadow: 0 12px 26px rgba(133, 24, 48, 0.16);
-  display: grid;
-  place-items: center;
-}
-
-.mini-seal {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--vy-red), var(--rose-deep));
-  color: #fff7ee;
-  font-family: var(--font-script);
-  font-size: 18px;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 4px 12px rgba(133, 24, 48, 0.35);
-}
-
 .theme-body {
-  padding: 20px 22px;
+  padding: 18px 22px 20px;
   display: flex;
   flex-direction: column;
+  gap: 4px;
   flex: 1;
 }
 
@@ -557,26 +534,19 @@ button, input, textarea, select {
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 5px;
 }
 
 .theme-body h3 {
   font-family: var(--font-serif);
   font-size: 26px;
-  margin-bottom: 8px;
-}
-
-.theme-body p {
-  font-size: 13.5px;
-  color: var(--ink-mid);
-  margin-bottom: 16px;
-  flex: 1;
+  margin-bottom: 6px;
 }
 
 .card-arrow {
   font-size: 13px;
   font-weight: 700;
   color: var(--vy-red);
+  margin-top: auto;
 }
 
 /* PAGE BANNER */
@@ -834,18 +804,18 @@ button, input, textarea, select {
 /* DAY TABS & TIMELINE */
 .day-controls {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 20px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-bottom: 22px;
 }
 
 .day-tabs {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(128px, 1fr));
+  gap: 10px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding: 4px 2px 8px;
   scrollbar-width: none;
   max-width: 100%;
 }
@@ -855,23 +825,73 @@ button, input, textarea, select {
 }
 
 .day-tab {
-  flex-shrink: 0;
-  min-height: 38px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink-mid);
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 68px;
+  border: 1.5px solid var(--rose-soft);
+  background: linear-gradient(145deg, #ffffff, #fff5f7);
+  color: var(--ink);
+  padding: 11px 14px;
+  border-radius: 18px;
   cursor: pointer;
-  transition: all 0.2s;
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(133, 24, 48, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.day-tab:hover {
+  transform: translateY(-2px);
+  border-color: var(--vy-red);
+  box-shadow: 0 10px 24px rgba(214, 31, 60, 0.14);
+}
+
+.day-tab-num {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--vy-red);
+}
+
+.day-tab-date {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.day-tab-tag {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-mid);
 }
 
 .day-tab.active {
-  background: var(--ink);
+  background: linear-gradient(135deg, var(--vy-red), var(--rose-deep));
   color: #fff;
-  border-color: var(--ink);
+  border-color: transparent;
+  box-shadow: 0 12px 26px rgba(214, 31, 60, 0.34);
+  transform: translateY(-2px);
+}
+
+.day-tab.active .day-tab-num {
+  color: #ffe3d3;
+}
+
+.day-tab.active .day-tab-tag {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+#btnToggleOptionalStops {
+  align-self: flex-end;
+}
+
+.voice-scrubber-row input[type="range"] {
+  height: 8px;
+  cursor: pointer;
 }
 
 .day-header {

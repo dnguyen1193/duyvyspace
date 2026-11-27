@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bgMusic" x1="10" y1="8" x2="110" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff5ee"/>
+      <stop offset="1" stop-color="#f8e1e9"/>
+    </linearGradient>
+    <radialGradient id="vinylGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3a252c"/>
+      <stop offset="100%" stop-color="#1f1317"/>
+    </radialGradient>
+  </defs>
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#bgMusic)"/>
+  <!-- Vinyl record -->
+  <circle cx="56" cy="64" r="32" fill="url(#vinylGrad)" stroke="#851830" stroke-width="2.5"/>
+  <circle cx="56" cy="64" r="24" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+  <circle cx="56" cy="64" r="18" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+  <!-- Pink center label -->
+  <circle cx="56" cy="64" r="12" fill="#f7c8d2"/>
+  <!-- Cute heart center -->
+  <path d="M56 61.8 C56 59.8 53.3 58.4 51.5 60 C49.7 61.6 50.6 64.6 56 68.4 C61.4 64.6 62.3 61.6 60.5 60 C58.7 58.4 56 59.8 56 61.8 Z" fill="#d61f3c"/>
+  <!-- Floating eighth notes -->
+  <path d="M84 44 V26 L98 22 V39" stroke="#d61f3c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="80" cy="45" r="5" fill="#d61f3c"/>
+  <circle cx="94" cy="40" r="5" fill="#d61f3c"/>
+  <!-- Little note -->
+  <path d="M27 36 V25 L34 23" stroke="#c8944c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="36.5" r="3.8" fill="#c8944c"/>
+  <!-- Sparkles -->
+  <path d="M96 76 L97.5 72.5 L99 76 L102.5 77.5 L99 79 L97.5 82.5 L96 79 L92.5 77.5 Z" fill="#c8944c"/>
+</svg>
