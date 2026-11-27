@@ -79,7 +79,6 @@
           <article class="theme-card" data-route="travel" tabindex="0" role="button">
             <div class="theme-icon-stage">
               <img src="assets/images/icons/icon-travel.svg" alt="Travel suitcase icon" class="theme-cute-icon" />
-              <span class="theme-badge">Singapore · Dec 18–22</span>
             </div>
             <div class="theme-body">
               <span class="theme-kicker">01 · Travel</span>
@@ -91,7 +90,6 @@
           <article class="theme-card" data-route="gift" tabindex="0" role="button">
             <div class="theme-icon-stage">
               <img src="assets/images/icons/icon-gift.svg" alt="Love letter gift icon" class="theme-cute-icon" />
-              <span class="theme-badge">Voice + Poems</span>
             </div>
             <div class="theme-body">
               <span class="theme-kicker">02 · Gift</span>
@@ -103,7 +101,6 @@
           <article class="theme-card" data-route="music" tabindex="0" role="button">
             <div class="theme-icon-stage">
               <img src="assets/images/icons/icon-music.svg" alt="Vinyl music icon" class="theme-cute-icon" />
-              <span class="theme-badge">7 Songs for Em Bé</span>
             </div>
             <div class="theme-body">
               <span class="theme-kicker">03 · Music</span>
@@ -329,7 +326,7 @@
         <button type="button" class="fp-ctrl-btn" id="fpBtnPrev" title="Previous song" aria-label="Previous song">⏮</button>
         <button type="button" class="fp-ctrl-btn fp-play-main" id="fpBtnPlayMain" title="Play or pause" aria-label="Play or pause">▶</button>
         <button type="button" class="fp-ctrl-btn" id="fpBtnNext" title="Next song" aria-label="Next song">⏭</button>
-        <button type="button" class="fp-ctrl-btn" id="fpBtnPlayMode" title="Loop All" aria-label="Playback mode: Loop All">🔁</button>
+        <button type="button" class="fp-ctrl-btn" id="fpBtnPlayMode" title="Loop All" aria-label="Playback mode: Loop All"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
         <div class="fp-vol-wrap">
           <span aria-hidden="true">🔊</span>
           <input type="range" id="fpVolume" class="fp-vol-range" min="0" max="1" step="0.02" value="0.85" aria-label="Volume" />
@@ -350,18 +347,9 @@
       <div class="fp-queue-list" id="fpQueueList"></div>
     </div>
 
-    <div class="fp-pill" id="fpPill">
-      <button type="button" class="fp-disc-btn" id="fpBtnToggleDrawer" title="Open music player & lyrics" aria-label="Open music player">
-        <span class="fp-disc" id="fpDisc">♪</span>
-      </button>
-      <button type="button" class="fp-track-meta" id="fpTrackMetaBtn" title="Expand music player">
-        <span class="fp-track-name" id="fpPillTitle">Chưa Gặp Đã Nhớ</span>
-        <span class="fp-track-status" id="fpPillStatus">Tap to play · 7 songs</span>
-      </button>
-      <button type="button" class="fp-pill-action" id="fpBtnPrevMini" title="Previous song" aria-label="Previous song">⏮</button>
-      <button type="button" class="fp-pill-play" id="fpBtnPlay" title="Play or pause" aria-label="Play or pause">▶</button>
-      <button type="button" class="fp-pill-action" id="fpBtnNextMini" title="Next song" aria-label="Next song">⏭</button>
-    </div>
+    <button type="button" class="fp-fab" id="fpBtnToggleDrawer" title="Music for Em Bé" aria-label="Open music player" aria-expanded="false">
+      <span class="fp-disc" id="fpDisc">♪</span>
+    </button>
   </aside>
 
   <!-- DATA & APPLICATION SCRIPTS -->

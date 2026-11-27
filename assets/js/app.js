@@ -1006,7 +1006,7 @@
                 <button type="button" class="round-btn" id="musicBtnPrev" title="Previous">⏮</button>
                 <button type="button" class="round-btn main" id="musicBtnPlay" title="Play or Pause">${snap.isPlaying ? "⏸" : "▶"}</button>
                 <button type="button" class="round-btn" id="musicBtnNext" title="Next">⏭</button>
-                <button type="button" class="round-btn" id="musicBtnPlayMode" title="${escapeHtml(snap.modeMeta?.label || "Loop All")}" aria-label="Playback mode">${snap.modeMeta?.icon || "🔁"}</button>
+                <button type="button" class="round-btn" id="musicBtnPlayMode" title="${escapeHtml(snap.modeMeta?.label || "Loop All")}" aria-label="Playback mode">${snap.modeMeta?.icon || '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>'}</button>
               </div>
               <div style="display:flex;align-items:center;gap:8px;width:130px">
                 <span aria-hidden="true">🔊</span>

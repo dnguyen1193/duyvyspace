@@ -17,9 +17,18 @@
   };
 
   const MODE_META = {
-    loop: { icon: "🔁", label: "Loop All" },
-    single: { icon: "🔂", label: "Single Repeat" },
-    shuffle: { icon: "🔀", label: "Shuffle / Random" }
+    loop: {
+      icon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+      label: "Loop All"
+    },
+    single: {
+      icon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M11 10h1.5v5" stroke-width="2"/></svg>',
+      label: "Single Repeat"
+    },
+    shuffle: {
+      icon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
+      label: "Shuffle / Random"
+    }
   };
 
   audio.volume = state.volume;
@@ -254,10 +263,8 @@
     const song = currentSong();
     if (!song) return;
 
-    const pillTitle = document.getElementById("fpPillTitle");
-    const pillStatus = document.getElementById("fpPillStatus");
+    const fab = document.getElementById("fpBtnToggleDrawer");
     const disc = document.getElementById("fpDisc");
-    const btnPlay = document.getElementById("fpBtnPlay");
     const btnPlayMain = document.getElementById("fpBtnPlayMain");
     const drawerTitle = document.getElementById("fpDrawerTitle");
     const drawerSub = document.getElementById("fpDrawerSub");
@@ -268,10 +275,11 @@
     const btnPlayMode = document.getElementById("fpBtnPlayMode");
     const btnLyrics = document.getElementById("fpBtnLyrics");
 
-    if (pillTitle) pillTitle.textContent = song.title;
-    if (pillStatus) pillStatus.textContent = state.isPlaying ? "Playing for Em Bé" : "Tap to play · " + songs.length + " songs";
+    if (fab) {
+      fab.classList.toggle("playing", state.isPlaying);
+      fab.title = state.isPlaying ? `Playing: ${song.title}` : "Music for Em Bé";
+    }
     if (disc) disc.classList.toggle("playing", state.isPlaying);
-    if (btnPlay) btnPlay.textContent = state.isPlaying ? "⏸" : "▶";
     if (btnPlayMain) btnPlayMain.textContent = state.isPlaying ? "⏸" : "▶";
     if (drawerTitle) drawerTitle.textContent = song.title;
     if (drawerSub) drawerSub.textContent = song.subtitle;
@@ -285,7 +293,7 @@
 
     if (btnPlayMode) {
       const meta = MODE_META[state.playMode] || MODE_META.loop;
-      btnPlayMode.textContent = meta.icon;
+      btnPlayMode.innerHTML = meta.icon;
       btnPlayMode.title = meta.label;
       btnPlayMode.setAttribute("aria-label", `Playback mode: ${meta.label}`);
     }
@@ -313,28 +321,36 @@
   function setDrawerOpen(open) {
     state.drawerOpen = open;
     const drawer = document.getElementById("fpDrawer");
+    const fab = document.getElementById("fpBtnToggleDrawer");
     if (drawer) {
       drawer.classList.toggle("open", open);
       drawer.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+    if (fab) {
+      fab.setAttribute("aria-expanded", open ? "true" : "false");
     }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     loadSong(0, false);
 
-    document.getElementById("fpBtnPlay")?.addEventListener("click", togglePlay);
     document.getElementById("fpBtnPlayMain")?.addEventListener("click", togglePlay);
     document.getElementById("fpBtnNext")?.addEventListener("click", () => next(false));
-    document.getElementById("fpBtnNextMini")?.addEventListener("click", () => next(false));
     document.getElementById("fpBtnPrev")?.addEventListener("click", prev);
-    document.getElementById("fpBtnPrevMini")?.addEventListener("click", prev);
 
     document.getElementById("fpBtnPlayMode")?.addEventListener("click", cyclePlayMode);
     document.getElementById("fpBtnLyrics")?.addEventListener("click", toggleLyrics);
 
     document.getElementById("fpBtnToggleDrawer")?.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
-    document.getElementById("fpTrackMetaBtn")?.addEventListener("click", () => setDrawerOpen(!state.drawerOpen));
     document.getElementById("fpBtnCollapse")?.addEventListener("click", () => setDrawerOpen(false));
+
+    document.addEventListener("click", (e) => {
+      if (!state.drawerOpen) return;
+      const fp = document.getElementById("floatingPlayer");
+      const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+      if (!fp || fp.contains(e.target) || path.includes(fp) || !e.target?.isConnected) return;
+      setDrawerOpen(false);
+    });
 
     document.getElementById("fpSeek")?.addEventListener("input", (e) => seekToPercent(Number(e.target.value)));
     document.getElementById("fpVolume")?.addEventListener("input", (e) => setVolume(e.target.value));
